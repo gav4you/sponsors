@@ -16,7 +16,8 @@ Builds the sponsors wall for [gav4you's projects](https://github.com/gav4you) fr
   redraws `sponsors.svg` from the current sponsors and commits it only if it changed.
 - `sponsorkit.config.ts` sets the tiers: Supporters (under $25 a month),
   Go SaaS Builders ($25), Team Backers ($100), Founding Corporate Sponsors ($500) and
-  Enterprise Sponsors ($1,000).
+  Enterprise Sponsors ($1,000). From $25 a month up, the wall shows each sponsor's
+  name under their avatar.
 - Only current sponsors are drawn. Anyone who cancels drops off on the next run.
   Sponsors who chose to stay private are never drawn.
 - With no sponsors yet, the wall shows an invitation to become the first.

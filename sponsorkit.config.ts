@@ -1,7 +1,17 @@
 import { defineConfig, tierPresets } from 'sponsorkit'
 
+// Larger than tierPresets.xl, so Enterprise Sponsors get top billing.
+const xxl = {
+  avatar: { size: 120 },
+  boxWidth: 160,
+  boxHeight: 180,
+  container: { sidePadding: 20 },
+  name: { maxLength: 22 },
+}
+
 // Builds sponsors.svg, the sponsors wall embedded in the READMEs of gav4you's projects.
 // Tiers match the GitHub Sponsors tiers: $1+, $25, $100, $500 and $1,000 a month.
+// From $25 up the wall shows each sponsor's name as well as their avatar.
 export default defineConfig({
   github: {
     login: 'gav4you',
@@ -36,22 +46,22 @@ export default defineConfig({
     {
       title: 'Go SaaS Builders',
       monthlyDollars: 25,
-      preset: tierPresets.base,
+      preset: tierPresets.medium,
     },
     {
       title: 'Team Backers',
       monthlyDollars: 100,
-      preset: tierPresets.medium,
+      preset: tierPresets.large,
     },
     {
       title: 'Founding Corporate Sponsors',
       monthlyDollars: 500,
-      preset: tierPresets.large,
+      preset: tierPresets.xl,
     },
     {
       title: 'Enterprise Sponsors',
       monthlyDollars: 1000,
-      preset: tierPresets.xl,
+      preset: xxl,
     },
   ],
 })
