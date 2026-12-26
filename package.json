@@ -1,0 +1,12 @@
+{
+  "name": "gav4you-sponsors",
+  "private": true,
+  "type": "module",
+  "description": "Builds the sponsors wall (sponsors.svg) shown in gav4you's project READMEs.",
+  "scripts": {
+    "build": "sponsorkit"
+  },
+  "devDependencies": {
+    "sponsorkit": "^19.0.0"
+  }
+}

@@ -1,0 +1,64 @@
+# Redraws sponsors.svg, the sponsors wall that gav4you's project READMEs embed,
+# from the current GitHub Sponsors list. It runs once a day and on demand, and
+# commits only when the picture changed. Until the SPONSORS_TOKEN secret exists
+# (a classic token with read:user and read:org), the build is skipped, not failed.
+name: sponsors
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # not on the hour, when GitHub starts jobs late or never
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sponsors
+  cancel-in-progress: false
+
+jobs:
+  token:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - id: check
+        env:
+          SPONSORS_TOKEN: ${{ secrets.SPONSORS_TOKEN }}
+        run: |
+          if [ -n "$SPONSORS_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SPONSORS_TOKEN is not set, so the sponsors wall was not rebuilt. Add it with: gh secret set SPONSORS_TOKEN --repo gav4you/sponsors"
+          fi
+
+  build:
+    needs: token
+    if: needs.token.outputs.present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx sponsorkit --force
+        env:
+          SPONSORKIT_GITHUB_TOKEN: ${{ secrets.SPONSORS_TOKEN }}
+      - name: Commit the wall if it changed
+        run: |
+          git add sponsors.svg
+          if git diff --cached --quiet; then
+            echo "The sponsors wall did not change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update sponsors wall"
+          git push
