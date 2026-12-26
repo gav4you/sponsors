@@ -2,6 +2,7 @@
 # from the current GitHub Sponsors list. It runs once a day and on demand, and
 # commits only when the picture changed. Until the SPONSORS_TOKEN secret exists
 # (a classic token with read:user and read:org), the build is skipped, not failed.
+# Each run also keeps the schedule from being switched off for inactivity.
 name: sponsors
 
 on:
@@ -20,9 +21,18 @@ jobs:
   token:
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      actions: write
     outputs:
       present: ${{ steps.check.outputs.present }}
     steps:
+      # GitHub turns off schedules in a public repository after 60 days without
+      # commits, and the wall only commits when sponsors change. Enabling the
+      # workflow again restarts that count.
+      - name: Keep the daily schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/sponsors.yml/enable"
       - id: check
         env:
           SPONSORS_TOKEN: ${{ secrets.SPONSORS_TOKEN }}
